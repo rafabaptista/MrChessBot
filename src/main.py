@@ -42,7 +42,7 @@ async def version(ctx):
     await ctx.send(embed= embed)
 
 @bot.command(name= "gif")
-async def export_pgn(ctx, *, link_match = None):
+async def export_gif(ctx, *, link_match = None):
     sintax = "Sintaxe: .gif <link da partida no Lichess>"
     if link_match is None:
         embed_info = get_embed_info(sintax)

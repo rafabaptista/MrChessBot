@@ -51,37 +51,54 @@ def create_arena_tournament_with_params(tournament_params):
         return create_tournament_arena(arena)
     return "Algo não está certo.\nCertifique-se de que está mandando o comando exatamente assim:\n\n.arena _Nome do Torneio_, _Descrição do Torneio (pode ser o link de uma imagem .jpg)_, _Tempo do Relógio (em segundos)_, _Tempo de incremento por lance (em segundos)_, _Duração do Torneio (em minutos)_, _Hora de início do Torneio (em minutos)_, _Minutos de início do Torneio (em minutos)_"
 
-def add_arena_tournament_to_list_with_params(tournament_params):
+def _build_add_tournament_error_embed(
+    tournament_type: str,
+    title: str | None = None,
+    list_name: str | None = None,
+) -> discord.Embed:
+    if title is not None and list_name is not None:
+        message = (
+            f"\nNão foi possível adicionar o torneio ***[{tournament_type}] {title}*** "
+            f"à lista ***{list_name}*** de Torneios Diários. Confira os parâmetros e tente novamente mais tarde."
+        )
+    else:
+        message = (
+            f"\nNão foi possível adicionar o torneio ***[{tournament_type}]*** "
+            "à lista de Torneios Diários. Confira os parâmetros e tente novamente mais tarde."
+        )
+    return discord.Embed(title=":exclamation:", description=message, color=discord.Color.red())
+
+def add_arena_tournament_to_list_with_params(tournament_params: str) -> discord.Embed:
     params = tournament_params.split(',')
     size_list_params = len(params)
     print(params)
-    if size_list_params == 8:
-        arena = Arena()
-        list_name = params[0].strip()
-        arena.title = params[1].strip()
-        print(f"title: {arena.title}")
-        arena.description = params[2].strip()
-        print(f"description: {arena.description}")
-        arena.clock = int(params[3].strip())
-        print(f"clock: {arena.clock}")
-        arena.increment = int(params[4].strip())
-        print(f"increment: {arena.increment}")
-        arena.duration = int(params[5].strip())
-        print(f"duration: {arena.duration}")
-        arena.hour = int(params[6].strip())
-        print(f"hour: {arena.hour}")
-        arena.minute = int(params[7].strip())
-        print(f"minute: {arena.minute}")
-        addition = insert_new_arena_tournament(arena, list_name)
-        if addition:
-            duration_hours = str(round(arena.duration/60, 2)).replace('.0', '')
-            response_message = f"\nO torneio foi adicionado com sucesso à lista ***{list_name}*** de Torneios Diários.\n\n"
-            response_message += f"• [Arena] {arena.title} ({arena.clock}+{arena.increment}) - {duration_hours}h - {format(arena.hour, '02d')}:{format(arena.minute, '02d')}(GMT-3)"
-            if arena.description != "":
-                response_message += f" - {arena.description}"
-            return discord.Embed(title=":white_check_mark:", description=response_message, color= discord.Color.green())
-    response_error_message = f"\nNão foi possível adicionar o torneio ***[Arena] {arena.title}*** à lista ***{list_name}*** de Torneios Diários. Confira os parâmetros e tente novamente mais tarde."
-    return discord.Embed(title=":exclamation:", description=response_error_message, color= discord.Color.red())
+    if size_list_params != 8:
+        return _build_add_tournament_error_embed("Arena")
+    arena = Arena()
+    list_name = params[0].strip()
+    arena.title = params[1].strip()
+    print(f"title: {arena.title}")
+    arena.description = params[2].strip()
+    print(f"description: {arena.description}")
+    arena.clock = int(params[3].strip())
+    print(f"clock: {arena.clock}")
+    arena.increment = int(params[4].strip())
+    print(f"increment: {arena.increment}")
+    arena.duration = int(params[5].strip())
+    print(f"duration: {arena.duration}")
+    arena.hour = int(params[6].strip())
+    print(f"hour: {arena.hour}")
+    arena.minute = int(params[7].strip())
+    print(f"minute: {arena.minute}")
+    addition = insert_new_arena_tournament(arena, list_name)
+    if addition:
+        duration_hours = str(round(arena.duration/60, 2)).replace('.0', '')
+        response_message = f"\nO torneio foi adicionado com sucesso à lista ***{list_name}*** de Torneios Diários.\n\n"
+        response_message += f"• [Arena] {arena.title} ({arena.clock}+{arena.increment}) - {duration_hours}h - {format(arena.hour, '02d')}:{format(arena.minute, '02d')}(GMT-3)"
+        if arena.description != "":
+            response_message += f" - {arena.description}"
+        return discord.Embed(title=":white_check_mark:", description=response_message, color=discord.Color.green())
+    return _build_add_tournament_error_embed("Arena", arena.title, list_name)
 
 def create_tournament_swiss(swiss: Swiss):
     clock_time = swiss.clock
@@ -138,38 +155,38 @@ def create_swis_tournament_with_params(tournament_params):
         return create_tournament_swiss(swiss)
     return "Algo não está certo.\nCertifique-se de que está mandando o comando exatamente assim:\n\n.swiss _Nome do Torneio_, _Descrição do Torneio (pode ser o link de uma imagem .jpg)_, _Tempo do Relógio (em segundos)_, _Tempo de incremento por lance (em segundos)_, _Número de rodadas_, _Tempo de intervalo entre rodadas (em segundos)_, _Hora de início do Torneio (em minutos)_, _Minutos de início do Torneio (em minutos)_"
 
-def add_swis_tournament_to_list_with_params(tournament_params):
+def add_swis_tournament_to_list_with_params(tournament_params: str) -> discord.Embed:
     params = tournament_params.split(',')
     size_list_params = len(params)
     print(params)
-    if size_list_params == 9:
-        swiss = Swiss()
-        list_name = params[0].strip()
-        swiss.title = params[1].strip()
-        print(f"title: {swiss.title}")
-        swiss.description = params[2].strip()
-        print(f"description: {swiss.description}")
-        swiss.clock = int(params[3].strip())
-        print(f"clock: {swiss.clock}")
-        swiss.increment = int(params[4].strip())
-        print(f"increment: {swiss.increment}")
-        swiss.rounds = int(params[5].strip())
-        print(f"rounds: {swiss.rounds}")
-        swiss.interval = int(params[6].strip())
-        print(f"interval: {swiss.interval}")
-        swiss.hour = int(params[7].strip())
-        print(f"hour: {swiss.hour}")
-        swiss.minute = int(params[8].strip())
-        print(f"minute: {swiss.minute}")
-        addition = insert_new_swiss_tournament(swiss, list_name)
-        if addition:
-            response_message = f"\nO torneio foi adicionado com sucesso à lista ***{list_name}*** de Torneios Diários.\n\n"
-            response_message += f"• [Suiço/Swiss] {swiss.title} ({swiss.clock}+{swiss.increment}) - {swiss.rounds} RD | {swiss.interval}s - {format(swiss.hour, '02d')}:{format(swiss.minute, '02d')} (GMT-3)"
-            if swiss.description != "":
-                response_message += f" - {swiss.description}"
-            return discord.Embed(title=":white_check_mark:", description=response_message, color= discord.Color.green())
-    response_error_message = f"\nNão foi possível adicionar o torneio ***[Suiço] {swiss.title}*** à lista ***{list_name}*** de Torneios Diários. Confira os parâmetros e tente novamente mais tarde."
-    return discord.Embed(title=":exclamation:", description=response_error_message, color= discord.Color.red())
+    if size_list_params != 9:
+        return _build_add_tournament_error_embed("Suiço")
+    swiss = Swiss()
+    list_name = params[0].strip()
+    swiss.title = params[1].strip()
+    print(f"title: {swiss.title}")
+    swiss.description = params[2].strip()
+    print(f"description: {swiss.description}")
+    swiss.clock = int(params[3].strip())
+    print(f"clock: {swiss.clock}")
+    swiss.increment = int(params[4].strip())
+    print(f"increment: {swiss.increment}")
+    swiss.rounds = int(params[5].strip())
+    print(f"rounds: {swiss.rounds}")
+    swiss.interval = int(params[6].strip())
+    print(f"interval: {swiss.interval}")
+    swiss.hour = int(params[7].strip())
+    print(f"hour: {swiss.hour}")
+    swiss.minute = int(params[8].strip())
+    print(f"minute: {swiss.minute}")
+    addition = insert_new_swiss_tournament(swiss, list_name)
+    if addition:
+        response_message = f"\nO torneio foi adicionado com sucesso à lista ***{list_name}*** de Torneios Diários.\n\n"
+        response_message += f"• [Suiço/Swiss] {swiss.title} ({swiss.clock}+{swiss.increment}) - {swiss.rounds} RD | {swiss.interval}s - {format(swiss.hour, '02d')}:{format(swiss.minute, '02d')} (GMT-3)"
+        if swiss.description != "":
+            response_message += f" - {swiss.description}"
+        return discord.Embed(title=":white_check_mark:", description=response_message, color=discord.Color.green())
+    return _build_add_tournament_error_embed("Suiço", swiss.title, list_name)
 
 def get_tournament_list(list_name):
     response = load_tournament_list(list_name)

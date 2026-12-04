@@ -1,20 +1,20 @@
 from pymongo import MongoClient
+from pymongo.errors import PyMongoError
 
 from config.environment_keys import db_client, db_name
 from model.arena import Arena
 from model.swiss import Swiss
 
 
-def check_db_connection():
+def check_db_connection() -> bool:
     try:
-        client = MongoClient(db_client)
-        database = client[db_name]
-        collection = database['keep_alive']
-        query = { "is_alive": "1" }
-        collection.find(query)
-        client.close()
-        return True
-    except MongoClient.err as err:
+        with MongoClient(db_client) as client:
+            database = client[db_name]
+            collection = database['keep_alive']
+            query = {"is_alive": "1"}
+            collection.find(query)
+            return True
+    except PyMongoError as err:
         print(err)
         return False
 
