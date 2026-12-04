@@ -1,3 +1,8 @@
+**Version 2.7.3**
+---
+* \[New\] Add Unit Tests
+* \[Fix\] Fix minor issues
+
 **Version 2.7.2**
 ---
 * \[Fix\] Fix jobs to run independent of the project

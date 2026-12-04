@@ -61,6 +61,9 @@ Questions, issues and requests can be posted as an issue in this repository or s
 * All changes must be submitted as Pull Request.
 * All Pull Requests will be reviewed by `rafabaptista`.
 
+## UNIT TESTS
+* Run unit tests: `.venv/bin/python -m unittest discover -s tests -v`
+
 ## CONTACT
 * Send email to rafabapdev@gmail.com
 
